@@ -6,11 +6,13 @@ import hashmap.*;
 
 void main() {
 
+    double vinst = 0;
+
     Vara v1 = new Vara("Kaffe", 25.0, 5);
     Vara v2 = new Vara("Bulle", 20, 5);
     Vara v3 = new Vara("Läsk", 15, 3);
     Vara v4 = new Vara("Glass", 10, 3);
-    Vara v5 = new Vara("Fodispåsar", 10, 3);
+    Vara v5 = new Vara("Godispåsar", 10, 3);
 
     HashMap<String, Vara> kioskregister = new HashMap<>();
     kioskregister.put(v1.getNamn().toLowerCase(), v1);
@@ -22,7 +24,6 @@ void main() {
     Boolean on = true;
 
     while (on) {
-
         IO.println("Kioskregister:  \n" + kioskregister);
         String varaString = IO.readln("ANGE SÅLD VARA (tom för avsluta): ");
         if (varaString == null || varaString.isBlank())
@@ -37,12 +38,18 @@ void main() {
                     if (antal > 5 || antal < 1)
                         throw new IllegalArgumentException("Ogiltigt antal");
                     vara.köp_in(antal);
+                    vinst -= vara.getPris() / 2;
+                    IO.println("Vinst: " + vinst);
+
                 } catch (Exception e) {
                     IO.println("FEL: " + e.getMessage());
                 }
             }
+        } else {
+            vara.sälj();
+            vinst += vara.getPris();
+            IO.println("Vinst: " + vinst);
         }
-        else vara.sälj();
 
     }
 }
