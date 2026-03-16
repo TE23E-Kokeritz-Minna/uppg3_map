@@ -24,31 +24,50 @@ void main() {
     Boolean on = true;
 
     while (on) {
+        // "Meny"
         IO.println("Kioskregister:  \n" + kioskregister);
-        String varaString = IO.readln("ANGE SÅLD VARA (tom för avsluta): ");
+
+        // Frågar om vara
+        String varaString = IO.readln("ANGE SÅLD VARA (tom för avsluta): ").trim().toLowerCase();
+
+        // om strängen är tom stäng programmet
         if (varaString == null || varaString.isBlank())
             on = false;
-        Vara vara = kioskregister.get(varaString.toLowerCase());
-        if (vara.getAntal() == 0) {
-            String svar = IO.readln("Varan är slut. VIll du köpa in en ny ja/nej").trim();
-            if (svar.equalsIgnoreCase("ja")) {
-                svar = IO.readln("antal? (1-5)").trim();
-                try {
-                    int antal = Integer.parseInt(svar);
-                    if (antal > 5 || antal < 1)
-                        throw new IllegalArgumentException("Ogiltigt antal");
-                    vara.köp_in(antal);
-                    vinst -= vara.getPris() / 2;
-                    IO.println("Vinst: " + vinst);
 
-                } catch (Exception e) {
-                    IO.println("FEL: " + e.getMessage());
+        try {
+            
+            //hämtar varan från hashmap 
+            Vara vara = kioskregister.get(varaString.toLowerCase());
+            // Ser till att den inte är tomm 
+            if(vara == null) throw new IllegalArgumentException("Varan är inte tillgänglig");
+
+            // om varan är slut 
+            if (vara.getAntal() == 0) {
+
+                String svar = IO.readln("Varan är slut. Köp in nya? (ja/nej): ").trim();
+                
+                if (svar.equalsIgnoreCase("ja")) {
+                    svar = IO.readln("antal? (1-5)").trim();
+                    try {
+                        int antal = Integer.parseInt(svar);
+                        if (antal > 5 || antal < 1)
+                            throw new IllegalArgumentException("Ogiltigt antal");
+                        vara.köp_in(antal);
+                        vinst -= vara.getPris() / 2;
+                        IO.println("Vinst: " + vinst);
+
+                    } catch (Exception e) {
+                        IO.println("FEL: " + e.getMessage());
+                    }
                 }
+            } else {
+                vara.sälj();
+                vinst += vara.getPris();
+                IO.println("Vinst: " + vinst);
             }
-        } else {
-            vara.sälj();
-            vinst += vara.getPris();
-            IO.println("Vinst: " + vinst);
+
+        } catch (Exception e) {
+            IO.println("FEL: " + e.getMessage());
         }
 
     }
